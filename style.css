@@ -1,0 +1,94 @@
+body {
+  font-family: system-ui, sans-serif;
+  background-color: #0e0e11;
+  color: #eee;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header h1 {
+  font-size: 2.6rem;
+  color: #f4c542;
+  margin: 0;
+}
+
+header p {
+  color: #aaa;
+  margin-top: 4px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background-color: #18181d;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+.elements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.elem-btn {
+  font-size: 0.95rem;
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-color: #26262e;
+  color: #eee;
+  cursor: pointer;
+  border-left: 6px solid var(--c);
+}
+
+.elem-btn:hover {
+  background-color: #32323d;
+}
+
+.elem-btn.active {
+  border-color: #f4c542;
+  background-color: #32323d;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+.action-btn {
+  font-size: 0.95rem;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background-color: #3a3a45;
+  color: #eee;
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background-color: #b8324a;
+}
+
+.canvas-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+#sandbox {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 10;
+  background-color: #18181b;
+  border: 2px solid #2b2b33;
+  border-radius: 10px;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}

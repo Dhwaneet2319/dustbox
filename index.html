@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dustbox</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>
+      <h1>Dustbox</h1>
+      <p>Falling sand &amp; alchemy sandbox in plain JS.</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="elements">
+        <button class="elem-btn active" style="--c: #f4c542" onclick="selectElement(SAND, this)">Sand</button>
+        <button class="elem-btn" style="--c: #6b7280" onclick="selectElement(WALL, this)">Wall</button>
+        <button class="elem-btn" style="--c: #333338" onclick="selectElement(EMPTY, this)">Eraser</button>
+      </div>
+
+      <div class="controls">
+        <label>Brush: <span id="brush-label">3</span>
+          <input type="range" min="1" max="10" value="3" oninput="setBrush(this.value)">
+        </label>
+        <button class="action-btn" onclick="clearCanvas()">Clear</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="sandbox"></canvas>
+    </div>
+
+    <script src="elements.js"></script>
+    <script src="sim.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
