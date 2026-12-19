@@ -35,12 +35,45 @@
         <label>Brush: <span id="brush-label">3</span>
           <input type="range" min="1" max="10" value="3" oninput="setBrush(this.value)">
         </label>
-        <button class="action-btn" onclick="clearCanvas()">Clear</button>
+        <div class="btn-group">
+          <button class="action-btn book-btn" onclick="openBook()">
+            Book (<span id="book-count">0</span>/<span id="book-total">16</span>)
+          </button>
+          <button class="action-btn danger-btn" onclick="clearCanvas()">Clear</button>
+        </div>
       </div>
     </div>
 
     <div class="canvas-wrap">
       <canvas id="sandbox"></canvas>
+    </div>
+
+    <div class="status-bar">
+      <div class="inspector">
+        <span id="inspect-dot"></span>
+        <span id="inspect-text">Hover over canvas to inspect</span>
+      </div>
+      <div class="particle-stat">
+        Particles: <span id="particle-count">0</span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="book-modal" class="modal hidden" onclick="handleModalClick(event)">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2>Discovery Book</h2>
+            <p id="book-progress">0 / 16 reactions discovered</p>
+          </div>
+          <button class="action-btn" onclick="closeBook()">Close</button>
+        </div>
+        <div id="book-list" class="book-list"></div>
+        <div class="modal-footer">
+          <button class="action-btn danger-btn" onclick="resetDiscoveries()">Reset Progress</button>
+        </div>
+      </div>
     </div>
 
     <script src="elements.js"></script>

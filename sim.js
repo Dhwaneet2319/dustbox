@@ -6,6 +6,7 @@ const FIRE_COLORS = ["#f97316", "#ef4444", "#facc15"];
 
 let grid = [];
 let updated = [];
+let particleCount = 0;
 
 // build an empty 2d array
 function initGrid() {
@@ -79,6 +80,9 @@ function tryReactions(x, y) {
           grid[ny][nx] = rule.outB;
           updated[y][x] = true;
           updated[ny][nx] = true;
+          if (typeof onReactionTriggered === "function") {
+            onReactionTriggered(rule);
+          }
           return true;
         }
       }
@@ -197,10 +201,12 @@ function drawGrid(ctx) {
   ctx.fillStyle = "#18181b";
   ctx.fillRect(0, 0, COLS * CELL_SIZE, ROWS * CELL_SIZE);
 
+  let count = 0;
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) {
       let cell = grid[y][x];
       if (cell != EMPTY) {
+        count++;
         if (cell == FIRE) {
           ctx.fillStyle = FIRE_COLORS[Math.floor(Math.random() * FIRE_COLORS.length)];
         } else {
@@ -210,4 +216,5 @@ function drawGrid(ctx) {
       }
     }
   }
+  particleCount = count;
 }

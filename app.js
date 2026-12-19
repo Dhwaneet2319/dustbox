@@ -1,3 +1,5 @@
+const DISCOVERY_KEY = "dustbox_discoveries";
+
 let canvas = document.getElementById("sandbox");
 let ctx = canvas.getContext("2d");
 
@@ -8,7 +10,138 @@ let selectedElement = SAND;
 let brushSize = 3;
 let isDrawing = false;
 
+let hoverX = -1;
+let hoverY = -1;
+let lastParticleCount = -1;
+
+let discovered = loadDiscoveries();
+let toastTimer = null;
+
 initGrid();
+updateBookBadge();
+
+function loadDiscoveries() {
+  try {
+    let raw = localStorage.getItem(DISCOVERY_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveDiscoveries() {
+  try {
+    localStorage.setItem(DISCOVERY_KEY, JSON.stringify(discovered));
+  } catch (e) {
+    // ignore storage errors in private mode
+  }
+}
+
+function elemName(id) {
+  return id == EMPTY ? "Empty" : ELEMENTS[id].name;
+}
+
+function formatOutputs(rule) {
+  let outs = [];
+  if (rule.outA != EMPTY) outs.push(elemName(rule.outA));
+  if (rule.outB != EMPTY && rule.outB != rule.outA) outs.push(elemName(rule.outB));
+  return outs.length > 0 ? outs.join(" + ") : "Dissolved";
+}
+
+function countUnlocked() {
+  let count = 0;
+  for (let i = 0; i < REACTIONS.length; i++) {
+    if (discovered[REACTIONS[i].id]) count++;
+  }
+  return count;
+}
+
+function updateBookBadge() {
+  document.getElementById("book-count").innerText = countUnlocked();
+  document.getElementById("book-total").innerText = REACTIONS.length;
+}
+
+function showToast(msg) {
+  let toast = document.getElementById("toast");
+  toast.innerText = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() {
+    toast.classList.remove("show");
+  }, 2600);
+}
+
+// called from sim.js whenever a reaction fires
+function onReactionTriggered(rule) {
+  if (!discovered[rule.id]) {
+    discovered[rule.id] = true;
+    saveDiscoveries();
+    updateBookBadge();
+    showToast(
+      "Discovered: " + rule.name + " (" + elemName(rule.a) + " + " + elemName(rule.b) + ")"
+    );
+    let modal = document.getElementById("book-modal");
+    if (!modal.classList.contains("hidden")) {
+      renderBook();
+    }
+  }
+}
+
+function renderBook() {
+  let unlocked = countUnlocked();
+  document.getElementById("book-progress").innerText =
+    unlocked + " / " + REACTIONS.length + " reactions discovered";
+
+  let list = document.getElementById("book-list");
+  list.innerHTML = "";
+
+  for (let i = 0; i < REACTIONS.length; i++) {
+    let rule = REACTIONS[i];
+    let isFound = !!discovered[rule.id];
+
+    let card = document.createElement("div");
+    card.className = "recipe-card " + (isFound ? "unlocked" : "locked");
+
+    let title = document.createElement("div");
+    title.className = "recipe-title";
+    title.innerText = isFound ? rule.name : "???";
+
+    let formula = document.createElement("div");
+    formula.className = "recipe-formula";
+    if (isFound) {
+      formula.innerText =
+        elemName(rule.a) + " + " + elemName(rule.b) + " → " + formatOutputs(rule);
+    } else {
+      formula.innerText = "Hint: try mixing " + elemName(rule.a) + " + ???";
+    }
+
+    card.appendChild(title);
+    card.appendChild(formula);
+    list.appendChild(card);
+  }
+}
+
+function openBook() {
+  renderBook();
+  document.getElementById("book-modal").classList.remove("hidden");
+}
+
+function closeBook() {
+  document.getElementById("book-modal").classList.add("hidden");
+}
+
+function handleModalClick(e) {
+  if (e.target.id == "book-modal") {
+    closeBook();
+  }
+}
+
+function resetDiscoveries() {
+  discovered = {};
+  saveDiscoveries();
+  updateBookBadge();
+  renderBook();
+}
 
 function selectElement(id, btn) {
   selectedElement = id;
@@ -26,20 +159,25 @@ function setBrush(val) {
   document.getElementById("brush-label").innerText = brushSize;
 }
 
-function paintAt(clientX, clientY) {
+function getGridCoords(clientX, clientY) {
   let rect = canvas.getBoundingClientRect();
   let scaleX = canvas.width / rect.width;
   let scaleY = canvas.height / rect.height;
-  let cx = Math.floor(((clientX - rect.left) * scaleX) / CELL_SIZE);
-  let cy = Math.floor(((clientY - rect.top) * scaleY) / CELL_SIZE);
+  return {
+    x: Math.floor(((clientX - rect.left) * scaleX) / CELL_SIZE),
+    y: Math.floor(((clientY - rect.top) * scaleY) / CELL_SIZE)
+  };
+}
 
+function paintAt(clientX, clientY) {
+  let pos = getGridCoords(clientX, clientY);
   let isSolid = ELEMENTS[selectedElement].type == "solid";
 
   for (let dy = -brushSize; dy <= brushSize; dy++) {
     for (let dx = -brushSize; dx <= brushSize; dx++) {
       if (dx * dx + dy * dy <= brushSize * brushSize) {
-        let nx = cx + dx;
-        let ny = cy + dy;
+        let nx = pos.x + dx;
+        let ny = pos.y + dy;
         if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
           if (selectedElement == EMPTY || isSolid || grid[ny][nx] == EMPTY) {
             grid[ny][nx] = selectedElement;
@@ -47,6 +185,37 @@ function paintAt(clientX, clientY) {
         }
       }
     }
+  }
+}
+
+function updateInspector() {
+  let dot = document.getElementById("inspect-dot");
+  let text = document.getElementById("inspect-text");
+
+  if (!inBounds(hoverX, hoverY)) {
+    dot.style.backgroundColor = "#2b2b33";
+    text.innerText = "Hover over canvas to inspect";
+    return;
+  }
+
+  let cell = grid[hoverY][hoverX];
+  let info = ELEMENTS[cell];
+  if (cell == EMPTY) {
+    dot.style.backgroundColor = "#18181b";
+    text.innerText = "Empty (" + hoverX + ", " + hoverY + ")";
+  } else {
+    dot.style.backgroundColor = info.color;
+    text.innerText =
+      info.name +
+      " • " +
+      info.type +
+      " • density " +
+      info.density +
+      " (" +
+      hoverX +
+      ", " +
+      hoverY +
+      ")";
   }
 }
 
@@ -60,8 +229,23 @@ window.addEventListener("mouseup", function() {
 });
 
 canvas.addEventListener("mousemove", function(e) {
+  let pos = getGridCoords(e.clientX, e.clientY);
+  hoverX = pos.x;
+  hoverY = pos.y;
   if (isDrawing) {
     paintAt(e.clientX, e.clientY);
+  }
+});
+
+canvas.addEventListener("mouseleave", function() {
+  hoverX = -1;
+  hoverY = -1;
+  updateInspector();
+});
+
+window.addEventListener("keydown", function(e) {
+  if (e.key == "Escape") {
+    closeBook();
   }
 });
 
@@ -72,6 +256,13 @@ function clearCanvas() {
 function loop() {
   updateGrid();
   drawGrid(ctx);
+  if (hoverX >= 0) {
+    updateInspector();
+  }
+  if (particleCount != lastParticleCount) {
+    document.getElementById("particle-count").innerText = particleCount;
+    lastParticleCount = particleCount;
+  }
   requestAnimationFrame(loop);
 }
 

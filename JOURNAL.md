@@ -20,3 +20,8 @@ some fun details that came out of testing:
 - added 3 flame colors for fire so it flickers as it rises and burns out into smoke
 
 next up is hooking these 16 reactions into a Discovery Book saved in localStorage plus a hover inspector so you can see what element is under the cursor.
+
+## Dec 19 (night) - discovery book and inspector
+wired up the Discovery Book and a live hover inspector bar under the canvas. whenever a rule in `REACTIONS` triggers inside `sim.js`, it notifies `app.js` which saves the reaction id into `localStorage` under `dustbox_discoveries`, updates the `Book (x/16)` counter, and pops a toast notification at the bottom of the screen.
+
+for locked reactions in the book modal, i added a small hint showing the first element (`try mixing Lava + ???`) so it's fun to hunt them down instead of guessing completely blind. also ran the hover inspector inside the main animation loop when the cursor is over the canvas, so if wood burns into smoke right under your mouse it updates live without having to wiggle the cursor. caught a small detail where empty cells showed "Eraser" because element 0 is named Eraser in `ELEMENTS`, so added a quick check to display "Empty" instead.
