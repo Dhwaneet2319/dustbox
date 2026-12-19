@@ -33,13 +33,15 @@ function paintAt(clientX, clientY) {
   let cx = Math.floor(((clientX - rect.left) * scaleX) / CELL_SIZE);
   let cy = Math.floor(((clientY - rect.top) * scaleY) / CELL_SIZE);
 
+  let isSolid = ELEMENTS[selectedElement].type == "solid";
+
   for (let dy = -brushSize; dy <= brushSize; dy++) {
     for (let dx = -brushSize; dx <= brushSize; dx++) {
       if (dx * dx + dy * dy <= brushSize * brushSize) {
         let nx = cx + dx;
         let ny = cy + dy;
         if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
-          if (selectedElement == EMPTY || selectedElement == WALL || grid[ny][nx] == EMPTY) {
+          if (selectedElement == EMPTY || isSolid || grid[ny][nx] == EMPTY) {
             grid[ny][nx] = selectedElement;
           }
         }

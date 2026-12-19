@@ -2,6 +2,8 @@ const COLS = 160;
 const ROWS = 100;
 const CELL_SIZE = 4;
 
+const FIRE_COLORS = ["#f97316", "#ef4444", "#facc15"];
+
 let grid = [];
 let updated = [];
 
@@ -50,6 +52,41 @@ function swap(x1, y1, x2, y2) {
   updated[y2][x2] = true;
 }
 
+function tryReactions(x, y) {
+  let cell = grid[y][x];
+  let dirs = [
+    [0, -1],
+    [0, 1],
+    [-1, 0],
+    [1, 0]
+  ];
+  let start = Math.floor(Math.random() * 4);
+
+  for (let i = 0; i < 4; i++) {
+    let d = dirs[(start + i) % 4];
+    let nx = x + d[0];
+    let ny = y + d[1];
+    if (!inBounds(nx, ny)) continue;
+
+    let neighbor = grid[ny][nx];
+    if (neighbor == EMPTY) continue;
+
+    for (let r = 0; r < REACTIONS.length; r++) {
+      let rule = REACTIONS[r];
+      if (cell == rule.a && neighbor == rule.b) {
+        if (Math.random() < rule.chance) {
+          grid[y][x] = rule.outA;
+          grid[ny][nx] = rule.outB;
+          updated[y][x] = true;
+          updated[ny][nx] = true;
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 function updatePowder(x, y, cell) {
   if (inBounds(x, y + 1) && canFallThrough(cell, grid[y + 1][x])) {
     swap(x, y, x, y + 1);
@@ -68,6 +105,10 @@ function updateLiquid(x, y, cell) {
     swap(x, y, x, y + 1);
     return;
   }
+  // lava is thick so it spreads sideways slower than water
+  if (cell == LAVA && Math.random() < 0.55) {
+    return;
+  }
   let dir = Math.random() < 0.5 ? -1 : 1;
   if (inBounds(x + dir, y + 1) && canFallThrough(cell, grid[y + 1][x + dir])) {
     swap(x, y, x + dir, y + 1);
@@ -81,7 +122,6 @@ function updateLiquid(x, y, cell) {
 }
 
 function updateGas(x, y, cell) {
-  // let gases slowly fade out so they dont clog the top forever
   if (y == 0 && Math.random() < 0.08) {
     grid[y][x] = EMPTY;
     return;
@@ -107,6 +147,21 @@ function updateGas(x, y, cell) {
   }
 }
 
+function updateFire(x, y) {
+  // burn out into smoke or vanish
+  if (Math.random() < 0.07) {
+    grid[y][x] = Math.random() < 0.3 ? SMOKE : EMPTY;
+    return;
+  }
+
+  if (Math.random() < 0.6) {
+    let dir = Math.floor(Math.random() * 3) - 1;
+    if (inBounds(x + dir, y - 1) && grid[y - 1][x + dir] == EMPTY) {
+      swap(x, y, x + dir, y - 1);
+    }
+  }
+}
+
 // run one step of physics
 function updateGrid() {
   resetUpdated();
@@ -121,6 +176,9 @@ function updateGrid() {
       let cell = grid[y][x];
       if (cell == EMPTY || cell == WALL) continue;
 
+      // run alchemy reactions before moving
+      if (tryReactions(x, y)) continue;
+
       let type = ELEMENTS[cell].type;
       if (type == "powder") {
         updatePowder(x, y, cell);
@@ -128,6 +186,8 @@ function updateGrid() {
         updateLiquid(x, y, cell);
       } else if (type == "gas") {
         updateGas(x, y, cell);
+      } else if (type == "fire") {
+        updateFire(x, y);
       }
     }
   }
@@ -141,7 +201,11 @@ function drawGrid(ctx) {
     for (let x = 0; x < COLS; x++) {
       let cell = grid[y][x];
       if (cell != EMPTY) {
-        ctx.fillStyle = ELEMENTS[cell].color;
+        if (cell == FIRE) {
+          ctx.fillStyle = FIRE_COLORS[Math.floor(Math.random() * FIRE_COLORS.length)];
+        } else {
+          ctx.fillStyle = ELEMENTS[cell].color;
+        }
         ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
       }
     }
