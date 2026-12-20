@@ -25,3 +25,10 @@ next up is hooking these 16 reactions into a Discovery Book saved in localStorag
 wired up the Discovery Book and a live hover inspector bar under the canvas. whenever a rule in `REACTIONS` triggers inside `sim.js`, it notifies `app.js` which saves the reaction id into `localStorage` under `dustbox_discoveries`, updates the `Book (x/16)` counter, and pops a toast notification at the bottom of the screen.
 
 for locked reactions in the book modal, i added a small hint showing the first element (`try mixing Lava + ???`) so it's fun to hunt them down instead of guessing completely blind. also ran the hover inspector inside the main animation loop when the cursor is over the canvas, so if wood burns into smoke right under your mouse it updates live without having to wiggle the cursor. caught a small detail where empty cells showed "Eraser" because element 0 is named Eraser in `ELEMENTS`, so added a quick check to display "Empty" instead.
+
+## Dec 20 - pause, single-step, gravity flip, and stamps
+added simulation controls (pause/resume, single-step frame advance, and a gravity flip toggle) plus three one-click preset stamps: volcano, garden, and acid tank.
+
+flipping gravity turned out to have a sneaky bug at first: powders and liquids started falling upward fine, but because `updateGrid()` was still scanning bottom-to-top, piles moving upward left weird horizontal gaps between rows. flipping the row scan direction to top-to-bottom whenever `gravityDir == -1` fixed it completely, and gases/fire now invert cleanly too (including fading out at the bottom edge instead of the top).
+
+also made sure you can still draw and inspect cells while paused, froze the random fire flicker while paused so single-stepping looks crisp, and wired up keyboard shortcuts (`Space` to pause, `.` to step, `G` to flip gravity). the acid tank stamp is my favorite so far—it puts acid in a glass beaker on the left and pours acid through wood, stone, and wall layers on the right into a glass catch-tray at the bottom.

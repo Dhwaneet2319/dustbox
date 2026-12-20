@@ -59,21 +59,23 @@ header p {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  font-size: 0.92rem;
+  gap: 10px;
+  font-size: 0.9rem;
   border-top: 1px solid #26262e;
   padding-top: 10px;
 }
 
 .btn-group {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
 }
 
 .action-btn {
-  font-size: 0.9rem;
-  padding: 7px 14px;
-  border: none;
+  font-size: 0.86rem;
+  padding: 6px 12px;
+  border: 1px solid transparent;
   border-radius: 8px;
   background-color: #3a3a45;
   color: #eee;
@@ -82,6 +84,12 @@ header p {
 
 .action-btn:hover {
   background-color: #4b4b59;
+}
+
+.action-btn.active-toggle {
+  background-color: #3b2f16;
+  border-color: #f4c542;
+  color: #f4c542;
 }
 
 .book-btn {
@@ -96,6 +104,42 @@ header p {
 
 .danger-btn:hover {
   background-color: #b8324a;
+}
+
+.presets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #26262e;
+  padding-top: 9px;
+}
+
+.presets-label {
+  font-size: 0.85rem;
+  color: #aaa;
+  margin-right: 2px;
+}
+
+.stamp-btn {
+  font-size: 0.82rem;
+  padding: 5px 10px;
+  border: 1px solid #353542;
+  border-radius: 7px;
+  background-color: #23232b;
+  color: #ddd;
+  cursor: pointer;
+}
+
+.stamp-btn:hover {
+  border-color: #f4c542;
+  color: #f4c542;
+}
+
+.shortcut-hint {
+  font-size: 0.78rem;
+  color: #777;
 }
 
 .canvas-wrap {

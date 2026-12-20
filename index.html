@@ -36,11 +36,24 @@
           <input type="range" min="1" max="10" value="3" oninput="setBrush(this.value)">
         </label>
         <div class="btn-group">
+          <button id="pause-btn" class="action-btn" onclick="togglePause()">Pause</button>
+          <button class="action-btn" onclick="stepOnce()">Step</button>
+          <button id="gravity-btn" class="action-btn" onclick="toggleGravity()">Gravity: Down</button>
           <button class="action-btn book-btn" onclick="openBook()">
             Book (<span id="book-count">0</span>/<span id="book-total">16</span>)
           </button>
           <button class="action-btn danger-btn" onclick="clearCanvas()">Clear</button>
         </div>
+      </div>
+
+      <div class="presets-bar">
+        <div class="btn-group">
+          <span class="presets-label">Stamps:</span>
+          <button class="stamp-btn" onclick="loadStamp('volcano')">Volcano</button>
+          <button class="stamp-btn" onclick="loadStamp('garden')">Garden</button>
+          <button class="stamp-btn" onclick="loadStamp('acid_tank')">Acid Tank</button>
+        </div>
+        <span class="shortcut-hint">Space: pause &bull; . : step &bull; G: gravity</span>
       </div>
     </div>
 

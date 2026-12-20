@@ -9,6 +9,7 @@ canvas.height = ROWS * CELL_SIZE;
 let selectedElement = SAND;
 let brushSize = 3;
 let isDrawing = false;
+let isPaused = false;
 
 let hoverX = -1;
 let hoverY = -1;
@@ -143,6 +144,48 @@ function resetDiscoveries() {
   renderBook();
 }
 
+function updatePauseButton() {
+  let btn = document.getElementById("pause-btn");
+  btn.innerText = isPaused ? "Resume" : "Pause";
+  btn.classList.toggle("active-toggle", isPaused);
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  updatePauseButton();
+}
+
+function stepOnce() {
+  if (!isPaused) {
+    isPaused = true;
+    updatePauseButton();
+  }
+  updateGrid();
+  drawGrid(ctx, false);
+  if (hoverX >= 0) {
+    updateInspector();
+  }
+  if (particleCount != lastParticleCount) {
+    document.getElementById("particle-count").innerText = particleCount;
+    lastParticleCount = particleCount;
+  }
+}
+
+function toggleGravity() {
+  gravityDir = -gravityDir;
+  let btn = document.getElementById("gravity-btn");
+  btn.innerText = gravityDir == 1 ? "Gravity: Down" : "Gravity: Up";
+  btn.classList.toggle("active-toggle", gravityDir == -1);
+  showToast(gravityDir == 1 ? "Gravity: Normal" : "Gravity: Inverted");
+}
+
+function loadStamp(name) {
+  let label = applyStamp(name);
+  if (label) {
+    showToast("Loaded stamp: " + label);
+  }
+}
+
 function selectElement(id, btn) {
   selectedElement = id;
   let all = document.querySelectorAll(".elem-btn");
@@ -244,8 +287,20 @@ canvas.addEventListener("mouseleave", function() {
 });
 
 window.addEventListener("keydown", function(e) {
+  let modalOpen = !document.getElementById("book-modal").classList.contains("hidden");
   if (e.key == "Escape") {
     closeBook();
+    return;
+  }
+  if (modalOpen) return;
+
+  if (e.code == "Space") {
+    e.preventDefault();
+    togglePause();
+  } else if (e.key == "." || e.key == "ArrowRight") {
+    stepOnce();
+  } else if (e.key == "g" || e.key == "G") {
+    toggleGravity();
   }
 });
 
@@ -254,8 +309,10 @@ function clearCanvas() {
 }
 
 function loop() {
-  updateGrid();
-  drawGrid(ctx);
+  if (!isPaused) {
+    updateGrid();
+  }
+  drawGrid(ctx, isPaused);
   if (hoverX >= 0) {
     updateInspector();
   }
