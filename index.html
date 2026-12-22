@@ -53,7 +53,12 @@
           <button class="stamp-btn" onclick="loadStamp('garden')">Garden</button>
           <button class="stamp-btn" onclick="loadStamp('acid_tank')">Acid Tank</button>
         </div>
-        <span class="shortcut-hint">Space: pause &bull; . : step &bull; G: gravity</span>
+        <div class="btn-group">
+          <button class="stamp-btn" onclick="exportScene()">Save JSON</button>
+          <button class="stamp-btn" onclick="triggerImport()">Load JSON</button>
+          <button class="stamp-btn" onclick="exportPNG()">Save PNG</button>
+          <input type="file" id="import-file" accept=".json" style="display: none" onchange="importScene(event)">
+        </div>
       </div>
     </div>
 
@@ -70,6 +75,8 @@
         Particles: <span id="particle-count">0</span>
       </div>
     </div>
+
+    <p class="shortcut-footer">Shortcuts: Space = Pause/Resume &bull; . = Single-Step &bull; G = Flip Gravity</p>
 
     <div id="toast" class="toast"></div>
 

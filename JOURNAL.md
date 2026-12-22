@@ -32,3 +32,8 @@ added simulation controls (pause/resume, single-step frame advance, and a gravit
 flipping gravity turned out to have a sneaky bug at first: powders and liquids started falling upward fine, but because `updateGrid()` was still scanning bottom-to-top, piles moving upward left weird horizontal gaps between rows. flipping the row scan direction to top-to-bottom whenever `gravityDir == -1` fixed it completely, and gases/fire now invert cleanly too (including fading out at the bottom edge instead of the top).
 
 also made sure you can still draw and inspect cells while paused, froze the random fire flicker while paused so single-stepping looks crisp, and wired up keyboard shortcuts (`Space` to pause, `.` to step, `G` to flip gravity). the acid tank stamp is my favorite so far—it puts acid in a glass beaker on the left and pours acid through wood, stone, and wall layers on the right into a glass catch-tray at the bottom.
+
+## Dec 21 - save/load json, png export, and readme
+finished up the last milestone by adding scene persistence and exports: Save JSON dumps the 160x100 grid, gravity direction, and discovered reactions into `dustbox-scene.json`, Load JSON validates the grid dimensions and element IDs before restoring the canvas (and merges unlocked recipes instead of wiping current progress), and Save PNG exports the canvas directly via `toDataURL`.
+
+also wrote up `README.md` with the full data schema for the grid, element definitions, reaction rules, snapshot JSON format, and `localStorage` persistence. ready to deploy on GitHub Pages and ship!

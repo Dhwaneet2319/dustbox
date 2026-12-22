@@ -150,6 +150,12 @@ function updatePauseButton() {
   btn.classList.toggle("active-toggle", isPaused);
 }
 
+function updateGravityButton() {
+  let btn = document.getElementById("gravity-btn");
+  btn.innerText = gravityDir == 1 ? "Gravity: Down" : "Gravity: Up";
+  btn.classList.toggle("active-toggle", gravityDir == -1);
+}
+
 function togglePause() {
   isPaused = !isPaused;
   updatePauseButton();
@@ -173,9 +179,7 @@ function stepOnce() {
 
 function toggleGravity() {
   gravityDir = -gravityDir;
-  let btn = document.getElementById("gravity-btn");
-  btn.innerText = gravityDir == 1 ? "Gravity: Down" : "Gravity: Up";
-  btn.classList.toggle("active-toggle", gravityDir == -1);
+  updateGravityButton();
   showToast(gravityDir == 1 ? "Gravity: Normal" : "Gravity: Inverted");
 }
 
@@ -184,6 +188,89 @@ function loadStamp(name) {
   if (label) {
     showToast("Loaded stamp: " + label);
   }
+}
+
+function exportScene() {
+  let snapshot = {
+    version: 1,
+    cols: COLS,
+    rows: ROWS,
+    gravityDir: gravityDir,
+    discovered: discovered,
+    grid: grid
+  };
+  let blob = new Blob([JSON.stringify(snapshot)], { type: "application/json" });
+  let url = URL.createObjectURL(blob);
+  let link = document.createElement("a");
+  link.href = url;
+  link.download = "dustbox-scene.json";
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast("Saved dustbox-scene.json");
+}
+
+function triggerImport() {
+  document.getElementById("import-file").click();
+}
+
+function importScene(e) {
+  let file = e.target.files[0];
+  if (!file) return;
+
+  let reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      let data = JSON.parse(ev.target.result);
+      if (!data.grid || data.grid.length != ROWS) {
+        showToast("Invalid scene file");
+        return;
+      }
+
+      for (let y = 0; y < ROWS; y++) {
+        if (!Array.isArray(data.grid[y]) || data.grid[y].length != COLS) {
+          showToast("Invalid grid size");
+          return;
+        }
+      }
+
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          let val = data.grid[y][x];
+          grid[y][x] = ELEMENTS[val] ? val : EMPTY;
+        }
+      }
+
+      if (data.gravityDir == 1 || data.gravityDir == -1) {
+        gravityDir = data.gravityDir;
+        updateGravityButton();
+      }
+
+      if (data.discovered && typeof data.discovered == "object") {
+        for (let key in data.discovered) {
+          if (data.discovered[key]) {
+            discovered[key] = true;
+          }
+        }
+        saveDiscoveries();
+        updateBookBadge();
+      }
+
+      showToast("Loaded scene from JSON");
+    } catch (err) {
+      showToast("Could not read JSON file");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function exportPNG() {
+  drawGrid(ctx, isPaused);
+  let link = document.createElement("a");
+  link.download = "dustbox-scene.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+  showToast("Saved dustbox-scene.png");
 }
 
 function selectElement(id, btn) {
