@@ -1,32 +1,32 @@
-# Dustbox
+# dustbox
 
-A falling sand and alchemy sandbox built in plain HTML, CSS, and JavaScript with zero frameworks or build tools.
+a falling sand and alchemy sandbox made with plain html, css, and js. no frameworks or build tools
 
-**Live Demo:** https://dhwaneet2319.github.io/dustbox/
+live demo: https://dhwaneet2319.github.io/dustbox/
 
-## Features
+## what it does
 
-- **14 interactive elements + eraser:** Sand, Water, Oil, Fire, Lava, Acid, Seed, Plant, Wood, Stone, Glass, Steam, Smoke, and Wall.
-- **Density-based physics:** Powders sink through liquids, oil floats on top of water, viscous lava spreads slower than water, and gases rise and dissipate.
-- **16 alchemy reactions:** Data-driven reaction rules (e.g., Lava + Water → Stone + Steam, Fire/Lava + Sand → Glass, Seed + Water → Plant, Acid corroding Stone/Wood/Walls while Glass holds Acid safely).
-- **Discovery Book:** Tracks unlocked alchemy recipes in `localStorage` with toast notifications and hints for undiscovered combinations.
-- **Simulation Controls:** Pause/Resume (`Space`), Single-Step (`.`), Gravity Flip (`G`), brush size slider, live hover inspector, and active particle counter.
-- **Preset Stamps:** One-click **Volcano**, **Garden**, and **Acid Tank** scenes.
-- **Export & Import:** Save and reload full scenes as JSON (`dustbox-scene.json`) or export the canvas as a PNG image.
+- 14 elements + eraser (sand, water, oil, fire, lava, acid, seed, plant, wood, stone, glass, steam, smoke, wall)
+- basic density physics so sand sinks in water, oil floats on top, lava moves slower than water, and gases float up and disappear
+- 16 alchemy reactions like lava + water making stone and steam, fire/lava melting sand into glass, seed + water growing plants, and acid eating through walls/wood/stone while glass can hold it
+- discovery book that saves unlocked reactions in localStorage and gives small hints for the ones you havent found yet
+- pause/resume (`Space`), single step (`.`), gravity flip (`G`), brush slider, hover inspector, and particle count
+- 3 preset stamps (volcano, garden, acid tank)
+- save and load scenes as json or export the canvas as a png
 
-## Project Structure
+## files
 
-- `index.html` — Layout, element toolbar, controls, status bar, and Discovery Book modal.
-- `style.css` — Dark UI styling and responsive pixelated canvas container.
-- `elements.js` — Element IDs, material properties (`ELEMENTS`), and alchemy rules (`REACTIONS`).
-- `sim.js` — Cellular automata grid (`160 × 100`), physics handlers, reaction engine, renderer, and preset stamps.
-- `app.js` — Canvas input, brush painting, hover inspector, Discovery Book persistence, keyboard shortcuts, and JSON/PNG import/export.
-- `JOURNAL.md` — Development log covering build milestones and bug fixes.
+- `index.html` - layout, toolbar, controls, and discovery book modal
+- `style.css` - dark theme and canvas styling
+- `elements.js` - element ids, properties (`ELEMENTS`), and reaction rules (`REACTIONS`)
+- `sim.js` - 160x100 grid, physics updates, reaction checks, canvas drawing, and stamps
+- `app.js` - mouse drawing, hover inspector, discovery book saving, shortcuts, and json/png export
+- `JOURNAL.md` - dev log from building it
 
-## Data Schema
+## data schema
 
-### 1. Simulation Grid (`sim.js`)
-The world is a 2D array of `100` rows by `160` columns (`CELL_SIZE = 4` px, rendering on a `640 × 400` canvas). Each cell stores an integer element ID from `0` to `14`.
+### grid (`sim.js`)
+the canvas is a 2d array with `100` rows and `160` cols (`CELL_SIZE = 4` so 640x400 px). each spot just holds an element id number from `0` to `14`
 
 ~~~json
 {
@@ -36,29 +36,23 @@ The world is a 2D array of `100` rows by `160` columns (`CELL_SIZE = 4` px, rend
 }
 ~~~
 
-### 2. Element Definition (`ELEMENTS` in `elements.js`)
-Each element ID maps to a static metadata object used by both physics and rendering:
+### elements (`ELEMENTS` in `elements.js`)
+each id points to an object with its basic stats:
+- `name` (string) - name shown in the ui and inspector
+- `color` (string) - hex color for drawing
+- `type` (string) - `empty`, `solid`, `powder`, `liquid`, `gas`, or `fire`
+- `density` (number) - decides what sinks or floats (`-2` for gases up to `999` for solids)
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `name` | `string` | Display name shown in the UI and hover inspector |
-| `color` | `string` | Hex color string used to fill cells |
-| `type` | `"empty" \| "solid" \| "powder" \| "liquid" \| "gas" \| "fire"` | Determines which physics update handler runs |
-| `density` | `number` | Controls sinking/floating swaps (`-2` for gases up to `999` for solids) |
+### reactions (`REACTIONS` in `elements.js`)
+each rule in the array has:
+- `id` (string) - key saved in localStorage when unlocked
+- `name` (string) - title shown in the book and popup
+- `a`, `b` (number) - the two element ids that react when touching
+- `outA`, `outB` (number) - what those two cells turn into
+- `chance` (number) - odds of it happening per tick (`0` to `1`)
 
-### 3. Reaction Rule (`REACTIONS` in `elements.js`)
-Each alchemy reaction is stored as an entry in the `REACTIONS` array:
-
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `id` | `string` | Unique key stored in `localStorage` when discovered |
-| `name` | `string` | Display title in the Discovery Book and toast popup |
-| `a`, `b` | `number` | Element IDs of the two neighboring cells that trigger the reaction |
-| `outA`, `outB` | `number` | Element IDs that replace cells `a` and `b` |
-| `chance` | `number` | Per-tick probability (`0.0` to `1.0`) when `a` touches `b` |
-
-### 4. Scene Snapshot File (`dustbox-scene.json`)
-Exported via **Save JSON** and restored via **Load JSON**:
+### saved scene json (`dustbox-scene.json`)
+what gets downloaded when you click Save JSON and read back on Load JSON:
 
 ~~~json
 {
@@ -74,13 +68,13 @@ Exported via **Save JSON** and restored via **Load JSON**:
 }
 ~~~
 
-### 5. Persistent Discovery Progress (`localStorage`)
-- **Key:** `dustbox_discoveries`
-- **Value:** JSON object mapping discovered reaction `id` strings to `true` (e.g., `{"obsidian": true, "sprout": true}`).
+### localStorage
+- key: `dustbox_discoveries`
+- value: json object mapping unlocked reaction ids to `true` like `{"obsidian": true, "sprout": true}`
 
-## Running Locally
+## run locally
 
-No installation or build step is needed:
+just clone and open `index.html`, nothing to install
 
 ~~~bash
 git clone https://github.com/Dhwaneet2319/dustbox.git
